@@ -21,7 +21,10 @@ targets:
       path: Info.plist
       properties:
         CFBundleDisplayName: PosterFlow
-        CFBundleShortVersionString: "1.0"
+        CFBundleShortVersionString: "3.2.2"
         CFBundleVersion: "1"
         UILaunchScreen: {}
         NSPhotoLibraryAddUsageDescription: "Save posters to Photos."
+        NSPhotoLibraryUsageDescription: "Select wallpapers from Photos."
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true

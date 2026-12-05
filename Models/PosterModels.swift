@@ -29,10 +29,18 @@ struct PosterAsset: Identifiable, Codable, Hashable, Sendable {
     }
 }
 
+struct CowabungaWallpaper: Identifiable, Hashable, Sendable {
+    let id: String
+    let title: String
+    let category: String
+    let imageURL: URL
+}
+
 enum PosterStorageError: LocalizedError, Sendable {
     case directoryUnavailable
     case invalidImageData
     case exportFailed(String)
+    case networkFailed(String)
 
     var errorDescription: String? {
         switch self {
@@ -42,6 +50,8 @@ enum PosterStorageError: LocalizedError, Sendable {
             return "Unable to decode image buffer."
         case .exportFailed(let reason):
             return "Export failed: \(reason)"
+        case .networkFailed(let reason):
+            return "Network error: \(reason)"
         }
     }
 }

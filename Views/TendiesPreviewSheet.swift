@@ -33,8 +33,13 @@ struct TendiesPreviewSheet: View {
                     Button("Закрыть") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Сохранить") {
+                    Button("Применить") {
                         viewModel.saveFrameToPhotos(item)
+                        if let url = URL(string: "App-Prefs:Wallpaper"), UIApplication.shared.canOpenURL(url) {
+                            UIApplication.shared.open(url)
+                        } else if let fallback = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(fallback)
+                        }
                         dismiss()
                     }
                 }

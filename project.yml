@@ -9,9 +9,16 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: PosterFlow
+      - path: .
+        excludes:
+          - "project.yml"
+          - ".github"
+          - "build"
+          - "Payload"
+          - "*.xcodeproj"
+          - "*.ipa"
     info:
-      path: PosterFlow/Info.plist
+      path: Info.plist
       properties:
         CFBundleDisplayName: PosterFlow
         CFBundleShortVersionString: "1.0"

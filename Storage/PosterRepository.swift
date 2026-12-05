@@ -30,30 +30,17 @@ actor PosterRepository {
         try persistToDisk()
     }
 
-    func batchReassignCollection(from source: String, to target: String) throws -> Int {
-        var mutatedCount = 0
-        for (key, var item) in assets where item.collection == source {
-            item.collection = target
+    func resetCollections(defaultName: String = "Default") throws {
+        for (key, var item) in assets {
+            item.collection = defaultName
             assets[key] = item
-            mutatedCount += 1
         }
-        if mutatedCount > 0 {
-            try persistToDisk()
-        }
-        return mutatedCount
+        try persistToDisk()
     }
 
-    func exportArchive(to destinationURL: URL) throws {
-        do {
-            let payload = allAssets()
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-            encoder.dateEncodingStrategy = .iso8601
-            let data = try encoder.encode(payload)
-            try data.write(to: destinationURL, options: .atomic)
-        } catch {
-            throw PosterStorageError.exportFailed(error.localizedDescription)
-        }
+    func clearAll() throws {
+        assets.removeAll()
+        try persistToDisk()
     }
 
     private func loadFromDisk() throws {

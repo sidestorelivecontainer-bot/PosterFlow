@@ -17,14 +17,26 @@ targets:
           - "Payload"
           - "*.xcodeproj"
           - "*.ipa"
+          - "PosterFlow/Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.astral.posterflow.app
+        INFOPLIST_FILE: PosterFlow/Info.plist
+        SWIFT_VERSION: "5.0"
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
-      path: Info.plist
+      path: PosterFlow/Info.plist
       properties:
         CFBundleDisplayName: PosterFlow
         CFBundleShortVersionString: "3.2.2"
         CFBundleVersion: "1"
         UILaunchScreen: {}
-        NSPhotoLibraryAddUsageDescription: "Save posters to Photos."
+        NSPhotoLibraryAddUsageDescription: "Save posters and wallpapers to Photos."
         NSPhotoLibraryUsageDescription: "Select wallpapers from Photos."
-        NSAppTransportSecurity:
-          NSAllowsArbitraryLoads: true
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.astral.posterflow.tendies
+            UTTypeDescription: "Tendies Wallpaper Pack"
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - tendies

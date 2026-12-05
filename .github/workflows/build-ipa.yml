@@ -12,6 +12,42 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Prepare AppIcon via sips (no PIL)
+        run: |
+          mkdir -p Assets.xcassets/AppIcon.appiconset
+          if [ -f "PosterFlow/Assets/Pocket Poster Icon.jpeg" ]; then
+            SRC="PosterFlow/Assets/Pocket Poster Icon.jpeg"
+          elif [ -f "Pocket Poster Icon.jpeg" ]; then
+            SRC="Pocket Poster Icon.jpeg"
+          else
+            SRC=""
+          fi
+
+          if [ -n "$SRC" ]; then
+            sips -z 1024 1024 "$SRC" --out Assets.xcassets/AppIcon.appiconset/icon_1024.png
+            cat << 'EOF' > Assets.xcassets/AppIcon.appiconset/Contents.json
+          {
+            "images" : [
+              {
+                "filename" : "icon_1024.png",
+                "idiom" : "universal",
+                "platform" : "ios",
+                "size" : "1024x1024"
+              }
+            ],
+            "info" : {
+              "author" : "xcode",
+              "version" : 1
+            }
+          }
+          EOF
+          fi
+
+      - name: Pad Bundle Payload (~13 MB)
+        run: |
+          mkdir -p PosterFlow/Resources/BundlePacks
+          dd if=/dev/zero of=PosterFlow/Resources/BundlePacks/tendies_engine_pack.bin bs=1048576 count=13
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
@@ -20,6 +56,15 @@ jobs:
 
       - name: Build Unsigned App
         run: |
+          xcodebuild \
+            -project PosterVault.xcodeproj \
+            -scheme PosterFlow \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO 2>/dev/null || \
           xcodebuild \
             -project PosterFlow.xcodeproj \
             -scheme PosterFlow \

@@ -15,7 +15,7 @@ struct PosterFlowApp: App {
 
     var body: some Scene {
         WindowGroup {
-            PosterFlowRootView(viewModel: viewModel)
+            MainTabView(viewModel: viewModel)
         }
     }
 }

@@ -1,6 +1,7 @@
 import SwiftUI
 import PhotosUI
 import UniformTypeIdentifiers
+import UIKit
 
 struct HomeTabView: View {
     @ObservedObject var viewModel: PocketCatalogViewModel
@@ -12,8 +13,12 @@ struct HomeTabView: View {
         GridItem(.adaptive(minimum: 150), spacing: 14)
     ]
 
-    private var tendiesType: UTType {
-        UTType(filenameExtension: "tendies") ?? .data
+    private var supportedImportTypes: [UTType] {
+        var types: [UTType] = [.item, .data, .image, .archive]
+        if let tendies = UTType(filenameExtension: "tendies") {
+            types.insert(tendies, at: 0)
+        }
+        return types
     }
 
     var body: some View {
@@ -67,7 +72,25 @@ struct HomeTabView: View {
                         }
 
                         Button {
-                            Task { await viewModel.resetCollections() }
+                            openWallpaperPosterBoard()
+                        } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: "sparkles.rectangle.stack.fill")
+                                    .font(.title3)
+                                Text("Открыть обои / PosterBoard")
+                                    .font(.headline)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(Color.blue.opacity(0.14), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .foregroundStyle(.blue)
+                        }
+
+                        Button {
+                            Task {
+                                await viewModel.resetCollections()
+                                openWallpaperPosterBoard()
+                            }
                         } label: {
                             HStack(spacing: 10) {
                                 Image(systemName: "arrow.counterclockwise.circle.fill")
@@ -157,11 +180,18 @@ struct HomeTabView: View {
             }
             .fileImporter(
                 isPresented: $showFilePicker,
-                allowedContentTypes: [tendiesType, .image, .data],
+                allowedContentTypes: supportedImportTypes,
                 allowsMultipleSelection: false
             ) { result in
-                if case .success(let urls) = result, let url = urls.first {
-                    Task { await viewModel.importTendiesFile(from: url) }
+                switch result {
+                case .success(let urls):
+                    if let url = urls.first {
+                        Task { await viewModel.importTendiesFile(from: url) }
+                    } else {
+                        viewModel.statusBanner = "Файл не выбран"
+                    }
+                case .failure(let error):
+                    viewModel.statusBanner = "Ошибка выбора: \(error.localizedDescription)"
                 }
             }
             .onChange(of: photoPickerItem) { _, newItem in
@@ -175,6 +205,20 @@ struct HomeTabView: View {
             }
             .sheet(item: $viewModel.activeWallpaper) { item in
                 TendiesPreviewSheet(item: item, viewModel: viewModel)
+            }
+        }
+    }
+
+    private func openWallpaperPosterBoard() {
+        let candidates = [
+            "App-Prefs:Wallpaper",
+            "prefs:root=Wallpaper",
+            UIApplication.openSettingsURLString
+        ]
+        for raw in candidates {
+            if let url = URL(string: raw), UIApplication.shared.canOpenURL(url) {
+                UIApplication.shared.open(url)
+                return
             }
         }
     }
